@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>जादुई कहानी संसार AI Assistant</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101522;color:white;font-family:Arial,sans-serif;padding:18px}
+h1{color:#ffd166;text-align:center}
+p{text-align:center;color:#ccc}
+.card{background:#202b40;padding:18px;margin:15px 0;border-radius:14px}
+button{background:#7357e8;color:white;border:0;padding:14px;border-radius:9px;width:100%;font-size:16px;margin-top:8px}
+input{width:100%;padding:14px;border-radius:8px;border:0;margin:12px 0;font-size:16px}
+.small{font-size:13px;color:#aaa}
+</style>
+</head>
+<body>
+
+<h1>✨ जादुई कहानी संसार</h1>
+<p>आपका अपना AI Cartoon Video Creator</p>
+
+<div class="card">
+<h3>🎬 नई कहानी शुरू करें</h3>
+<input id="topic" placeholder="कहानी का विषय लिखें">
+<button onclick="startStory()">कहानी बनाएं</button>
+</div>
+
+<div class="card">
+<h3>📖 कहानी और स्क्रिप्ट</h3>
+<button onclick="ask('मेरे चैनल के लिए 5-8 मिनट की पूरी हिंदी कार्टून कहानी और स्क्रिप्ट बनाओ।')">स्क्रिप्ट तैयार करें</button>
+</div>
+
+<div class="card">
+<h3>🎨 कार्टून सीन और किरदार</h3>
+<button onclick="ask('मेरी कहानी के सभी सीन और किरदारों के इमेज प्रॉम्प्ट बनाओ।')">सीन तैयार करें</button>
+</div>
+
+<div class="card">
+<h3>🎙️ महिला हिंदी वॉइस ओवर</h3>
+<button onclick="ask('मेरी कहानी के लिए प्यारी महिला हिंदी आवाज का वॉइस ओवर तैयार करो।')">वॉइस ओवर तैयार करें</button>
+</div>
+
+<div class="card">
+<h3>🎞️ वीडियो और एडिटिंग</h3>
+<button onclick="ask('मेरी कहानी के सभी सीन जोड़कर कार्टून वीडियो बनाने में मदद करो।')">वीडियो तैयार करें</button>
+</div>
+
+<div class="card">
+<h3>🖼️ Thumbnail और SEO</h3>
+<button onclick="ask('मेरी कहानी के लिए YouTube title, description, tags और thumbnail prompt बनाओ।')">SEO तैयार करें</button>
+</div>
+
+<div class="card">
+<h3>✅ वीडियो की मंजूरी</h3>
+<p>पहले पूरा वीडियो देखेंगे। आपकी मंजूरी के बाद ही अपलोड होगा।</p>
+</div>
+
+<p class="small">जादुई कहानी संसार | बच्चों और पूरे परिवार के लिए</p>
+
+<script>
+function ask(message){
+window.location.href="https://chatgpt.com/?q="+encodeURIComponent(message);
+}
+function startStory(){
+let topic=document.getElementById("topic").value.trim();
+if(!topic){alert("पहले कहानी का विषय लिखें");return;}
+ask("मेरे YouTube चैनल जादुई कहानी संसार के लिए इस विषय पर 5-8 मिनट की पूरी हिंदी कार्टून कहानी बनाओ: "+topic);
+}
+</script>
+
+</body>
+</html>
