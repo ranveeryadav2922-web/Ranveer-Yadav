@@ -10,29 +10,19 @@ let completedTasks = new Set();
 
 const tasks = {
   scenes: {
-    name: "कार्टून सीन",
-    button: "सीन का प्लान तैयार करें",
-    progress: 2
+    name: "कार्टून सीन"
   },
   edit: {
-    name: "एडिटिंग निर्देश",
-    button: "एडिटिंग निर्देश तैयार करें",
-    progress: 3
+    name: "एडिटिंग निर्देश"
   },
   voice: {
-    name: "वॉइसओवर स्क्रिप्ट",
-    button: "वॉइसओवर टेक्स्ट तैयार करें",
-    progress: 4
+    name: "वॉइसओवर स्क्रिप्ट"
   },
   thumbnail: {
-    name: "थंबनेल",
-    button: "थंबनेल प्रॉम्प्ट तैयार करें",
-    progress: 5
+    name: "थंबनेल"
   },
   seo: {
-    name: "YouTube SEO",
-    button: "SEO तैयार करें",
-    progress: 6
+    name: "YouTube SEO"
   }
 };
 
@@ -65,15 +55,19 @@ async function generate(task, button) {
   }
 
   const oldText = button.textContent;
+  const taskName = task === "story"
+    ? "कहानी"
+    : tasks[task].name;
 
   button.disabled = true;
   button.textContent = "AI काम कर रहा है...";
-  statusText.textContent = "Gemini " +
-    (task === "story" ? "कहानी" : tasks[task].name) +
-    " तैयार कर रहा है...";
+  statusText.textContent = "Gemini " + taskName + " तैयार कर रहा है...";
+  result.style.display = "block";
   result.textContent = "कृपया इंतजार करें...";
 
   try {
+    const apiTask = task === "edit" ? "editing" : task;
+
     const response = await fetch("/.netlify/functions/gemini", {
       method: "POST",
       headers: {
@@ -81,7 +75,7 @@ async function generate(task, button) {
       },
       body: JSON.stringify({
         topic,
-        task,
+        task: apiTask,
         story: savedStory
       })
     });
@@ -106,17 +100,13 @@ async function generate(task, button) {
     if (task === "story") {
       savedStory = data.story;
       completedTasks = new Set(["story"]);
-      progressText.textContent = "1/6 तैयार";
     } else {
       completedTasks.add(task);
-      const count = completedTasks.size;
-      progressText.textContent = count + "/6 तैयार";
     }
 
+    progressText.textContent = completedTasks.size + "/6 तैयार";
     result.textContent = data.story;
-    statusText.textContent = "✅ " +
-      (task === "story" ? "कहानी" : tasks[task].name) +
-      " तैयार है!";
+    statusText.textContent = "✅ " + taskName + " तैयार है!";
 
   } catch (error) {
     result.textContent = "त्रुटि: " + error.message;
@@ -134,9 +124,13 @@ makePlan.addEventListener("click", () => {
 document.querySelectorAll("[data-task]").forEach(button => {
   const task = button.dataset.task;
 
-  if (!tasks[task]) return;
-
-  button.addEventListener("click", () => {
-    generate(task, button);
-  });
+  if (task === "story") {
+    button.addEventListener("click", () => {
+      generate("story", button);
+    });
+  } else if (tasks[task]) {
+    button.addEventListener("click", () => {
+      generate(task, button);
+    });
+  }
 });
