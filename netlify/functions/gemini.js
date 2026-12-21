@@ -12,7 +12,9 @@ export default async (request) => {
   }
 
   try {
-    const { topic } = await request.json();
+    const { topic, task = "story", story = "" } =
+      await request.json();
+
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
@@ -23,46 +25,75 @@ export default async (request) => {
       return send({ error: "कहानी का विषय लिखें।" }, 400);
     }
 
-    
-const prompt = `
-तुम जादुई कहानी संसार YouTube चैनल के मुख्य AI Cartoon Director हो।
+    const instructions = {
+      story: `
+बच्चों और पूरे परिवार के लिए 5-8 मिनट की मौलिक हिंदी
+कार्टून कहानी लिखो। कम से कम 8 पूरे सीन हों।
+हर सीन में दृश्य, गतिविधि, संवाद और नैरेशन दो।
+अंत में नैतिक शिक्षा और 8 सीन के English image prompts दो।
+`,
+
+      scenes: `
+नीचे दी गई कहानी के आधार पर ठीक 8 अलग-अलग कार्टून
+सीन तैयार करो। हर सीन में English image prompt,
+किरदारों की गतिविधि, चेहरे के भाव, camera angle,
+background, lighting और duration लिखो।
+सभी सीन में किरदारों का रूप एक जैसा रहे।
+गोलू: 10 साल, पीली शर्ट, नीली पैंट।
+पिंकी: 8 साल, गुलाबी फ्रॉक, दो चोटियाँ।
+3D family-friendly cartoon style रखो।
+`,
+
+      editing: `
+इस कहानी के लिए पूरा वीडियो editing plan बनाओ।
+हर सीन का क्रम, duration, transition, camera movement,
+zoom, background music और sound effects बताओ।
+5-8 मिनट के वीडियो का टाइमलाइन तैयार करो।
+`,
+
+      voice: `
+इस कहानी का पूरा voice-over script तैयार करो।
+प्यारी महिला हिंदी आवाज़ के लिए सरल भाषा रखो।
+Narrator और हर किरदार के संवाद अलग लिखो।
+कोई जरूरी संवाद या सीन न छोड़ो।
+`,
+
+      thumbnail: `
+इस कहानी के लिए YouTube thumbnail का शानदार
+English image generation prompt बनाओ।
+3D cartoon style, आकर्षक किरदार, चमकीले रंग,
+भावनात्मक चेहरे और साफ composition रखो।
+साथ में हिंदी thumbnail text भी सुझाओ।
+`,
+
+      seo: `
+इस कहानी के लिए YouTube SEO तैयार करो।
+आकर्षक हिंदी title के 3 विकल्प, description,
+relevant search keywords, tags, hashtags और
+thumbnail text दो। बच्चों और पूरे परिवार को ध्यान में रखो।
+`
+    };
+
+    if (!instructions[task]) {
+      return send({ error: "गलत task चुना गया है।" }, 400);
+    }
+
+    const prompt = `
+तुम जादुई कहानी संसार YouTube चैनल के AI Cartoon Director हो।
 
 कहानी का विषय: ${topic}
 
-बच्चों और पूरे परिवार के लिए 5-8 मिनट की मौलिक हिंदी कार्टून कहानी तैयार करो।
+पहले की कहानी:
+${story || "अभी उपलब्ध नहीं है।"}
 
-भाग 1: पूरी कहानी और स्क्रिप्ट
-- आकर्षक शुरुआत और अंत।
-- कम से कम 8 विस्तार से लिखे गए सीन।
-- हर सीन में दृश्य, गतिविधि, संवाद और नैरेशन।
-- महिला की प्यारी हिंदी आवाज के लिए सरल भाषा।
-- अंत में नैतिक शिक्षा।
+काम:
+${instructions[task]}
 
-भाग 2: 8 कार्टून सीन का प्रोडक्शन प्लान
-
-हर सीन में ये जानकारी दो:
-1. सीन नंबर और नाम।
-2. Image Generation Prompt अंग्रेजी में।
-3. किरदारों की गतिविधि और चेहरे के भाव।
-4. Camera angle और movement।
-5. Background और lighting।
-6. Scene duration।
-
-किरदारों का रूप हर सीन में एक जैसा रहे:
-
-गोलू: 10 साल का भारतीय कार्टून लड़का,
-पीली शर्ट और नीली पैंट।
-
-पिंकी: 8 साल की भारतीय कार्टून लड़की,
-गुलाबी फ्रॉक और दो चोटियाँ।
-
-सभी सीन सुंदर 3D family-friendly cartoon style में हों।
-हर सीन का अलग वातावरण और दृश्य हो।
-कोई सीन छूटना नहीं चाहिए।
-
-आउटपुट हिंदी में हो।
-केवल Image Generation Prompts अंग्रेजी में हों।
+सभी निर्देशों का पालन करो।
+आउटपुट सरल और स्पष्ट हिंदी में दो।
+जहाँ English image prompt माँगा गया हो, वह अंग्रेजी में हो।
 `;
+
     let lastError = "Gemini सर्वर व्यस्त है।";
 
     for (let attempt = 1; attempt <= 3; attempt++) {
@@ -86,18 +117,19 @@ const prompt = `
         const data = await apiResponse.json();
 
         if (apiResponse.ok) {
-          const story = data.candidates?.[0]?.content?.parts
+          const output = data.candidates?.[0]?.content?.parts
             ?.map(part => part.text || "")
             .join("");
 
-          if (!story) {
-            return send({ error: "Gemini ने कहानी नहीं भेजी।" }, 500);
+          if (!output) {
+            return send({ error: "Gemini से जवाब खाली मिला।" }, 500);
           }
 
-          return send({ story });
+          return send({ story: output });
         }
 
-        lastError = data.error?.message || "Gemini API में समस्या है।";
+        lastError = data.error?.message ||
+          "Gemini API में समस्या है।";
 
         const retryable = [429, 500, 502, 503, 504]
           .includes(apiResponse.status);
