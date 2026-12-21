@@ -14,7 +14,7 @@ const tasks = {
     button: "सीन का प्लान तैयार करें",
     progress: 2
   },
-  editing: {
+  edit: {
     name: "एडिटिंग निर्देश",
     button: "एडिटिंग निर्देश तैयार करें",
     progress: 3
