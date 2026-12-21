@@ -1,74 +1,50 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>जादुई कहानी संसार AI Assistant</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#101522;color:white;font-family:Arial,sans-serif;padding:18px}
-h1{color:#ffd166;text-align:center}
-p{text-align:center;color:#ccc}
-.card{background:#202b40;padding:18px;margin:15px 0;border-radius:14px}
-button{background:#7357e8;color:white;border:0;padding:14px;border-radius:9px;width:100%;font-size:16px;margin-top:8px}
-input{width:100%;padding:14px;border-radius:8px;border:0;margin:12px 0;font-size:16px}
-.small{font-size:13px;color:#aaa}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#17132f">
+  <title>जादुई कहानी संसार — AI Video Assistant</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header class="top">
+    <div class="brand-mark">✨</div>
+    <div><h1>जादुई कहानी संसार</h1><p>AI Cartoon Video Assistant</p></div>
+    <span class="free">₹0 MODE</span>
+  </header>
 
-<h1>✨ जादुई कहानी संसार</h1>
-<p>आपका अपना AI Cartoon Video Creator</p>
+  <main>
+    <section class="hero">
+      <p class="eyebrow">आपका क्रिएशन स्टूडियो</p>
+      <h2>अपनी अगली कहानी तैयार करें</h2>
+      <p>कहानी, स्क्रिप्ट और YouTube SEO की तैयारी एक जगह करें।</p>
+      <label for="topic">कहानी का विषय</label>
+      <input id="topic" value="जादुई जंगल का रहस्य" placeholder="अपनी कहानी का विषय लिखें">
+      <button id="makePlan" class="primary">✨ कहानी की तैयारी शुरू करें</button>
+      <p class="hint">वीडियो रेंडरिंग और असली AI animation के लिए अलग सेवा/बैकएंड चाहिए। यह डैशबोर्ड अभी वह काम अपने-आप नहीं करता।</p>
+    </section>
 
-<div class="card">
-<h3>🎬 नई कहानी शुरू करें</h3>
-<input id="topic" placeholder="कहानी का विषय लिखें">
-<button onclick="startStory()">कहानी बनाएं</button>
-</div>
+    <section class="section">
+      <div class="section-head"><h2>आपका वीडियो वर्कफ़्लो</h2><span id="progressText">0/6 तैयार</span></div>
+      <div class="steps">
+        <article class="step"><div class="step-icon">📝</div><div><h3>1. कहानी और स्क्रिप्ट</h3><p>5–8 मिनट की परिवार-friendly हिंदी कहानी।</p><button data-task="story">ChatGPT में तैयार करें</button></div></article>
+        <article class="step"><div class="step-icon">🎨</div><div><h3>2. कार्टून सीन</h3><p>एक जैसे किरदारों के साथ अलग-अलग सीन।</p><button data-task="scenes">सीन का प्लान तैयार करें</button></div></article>
+        <article class="step"><div class="step-icon">🎞️</div><div><h3>3. मूवमेंट और एडिटिंग</h3><p>ज़ूम, कैमरा मूवमेंट और ट्रांज़िशन।</p><button data-task="edit">एडिटिंग निर्देश तैयार करें</button></div></article>
+        <article class="step"><div class="step-icon">🎙️</div><div><h3>4. हिंदी महिला वॉइस</h3><p>प्यारी, साफ़ और बच्चों के अनुकूल आवाज़।</p><button data-task="voice">वॉइसओवर टेक्स्ट तैयार करें</button></div></article>
+        <article class="step"><div class="step-icon">🖼️</div><div><h3>5. थंबनेल</h3><p>कहानी के हिसाब से आकर्षक YouTube thumbnail।</p><button data-task="thumbnail">थंबनेल प्रॉम्प्ट तैयार करें</button></div></article>
+        <article class="step"><div class="step-icon">🚀</div><div><h3>6. YouTube SEO</h3><p>टाइटल, डिस्क्रिप्शन, टैग और हैशटैग।</p><button data-task="seo">SEO तैयार करें</button></div></article>
+      </div>
+    </section>
 
-<div class="card">
-<h3>📖 कहानी और स्क्रिप्ट</h3>
-<button onclick="ask('मेरे चैनल के लिए 5-8 मिनट की पूरी हिंदी कार्टून कहानी और स्क्रिप्ट बनाओ।')">स्क्रिप्ट तैयार करें</button>
-</div>
-
-<div class="card">
-<h3>🎨 कार्टून सीन और किरदार</h3>
-<button onclick="ask('मेरी कहानी के सभी सीन और किरदारों के इमेज प्रॉम्प्ट बनाओ।')">सीन तैयार करें</button>
-</div>
-
-<div class="card">
-<h3>🎙️ महिला हिंदी वॉइस ओवर</h3>
-<button onclick="ask('मेरी कहानी के लिए प्यारी महिला हिंदी आवाज का वॉइस ओवर तैयार करो।')">वॉइस ओवर तैयार करें</button>
-</div>
-
-<div class="card">
-<h3>🎞️ वीडियो और एडिटिंग</h3>
-<button onclick="ask('मेरी कहानी के सभी सीन जोड़कर कार्टून वीडियो बनाने में मदद करो।')">वीडियो तैयार करें</button>
-</div>
-
-<div class="card">
-<h3>🖼️ Thumbnail और SEO</h3>
-<button onclick="ask('मेरी कहानी के लिए YouTube title, description, tags और thumbnail prompt बनाओ।')">SEO तैयार करें</button>
-</div>
-
-<div class="card">
-<h3>✅ वीडियो की मंजूरी</h3>
-<p>पहले पूरा वीडियो देखेंगे। आपकी मंजूरी के बाद ही अपलोड होगा।</p>
-</div>
-
-<p class="small">जादुई कहानी संसार | बच्चों और पूरे परिवार के लिए</p>
-
-<script>
-function ask(message){
-window.location.href="https://chatgpt.com/?q="+encodeURIComponent(message);
-}
-function startStory(){
-let topic=document.getElementById("topic").value.trim();
-if(!topic){alert("पहले कहानी का विषय लिखें");return;}
-ask("मेरे YouTube चैनल जादुई कहानी संसार के लिए इस विषय पर 5-8 मिनट की पूरी हिंदी कार्टून कहानी बनाओ: "+topic);
-}
-</script>
-
+    <section class="section approval">
+      <h2>अंतिम मंज़ूरी</h2>
+      <p>तैयार वीडियो देखकर आप खुद YouTube पर अपलोड करेंगे।</p>
+      <div class="status"><span class="dot"></span><span id="statusText">अभी कोई वीडियो तैयार नहीं है</span></div>
+      <p class="hint">इस वेबसाइट में अभी MP4 बनाने, किरदार animate करने या YouTube पर upload करने का कनेक्शन नहीं है। किसी पेड क्रेडिट का इस्तेमाल नहीं होगा।</p>
+    </section>
+  </main>
+  <footer>बनाया गया आपके चैनल <strong>जादुई कहानी संसार</strong> के लिए ❤️</footer>
+  <script src="app.js"></script>
 </body>
 </html>
