@@ -1,32 +1,45 @@
-
 export default async (request) => {
+  const headers = {
+    "Content-Type": "application/json"
+  };
+
+  const send = (data, status = 200) =>
+    new Response(JSON.stringify(data), { status, headers });
+
   if (request.method !== "POST") {
-    return new Response(
-      JSON.stringify({ error: "POST request required" }),
-      { status: 405, headers: { "Content-Type": "application/json" } }
-    );
+    return send({ error: "POST request required" }, 405);
   }
 
   try {
     const { topic } = await request.json();
-    const apiKey = Netlify.env.get("GEMINI_API_KEY");
+    const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
-      return new Response(
-        JSON.stringify({ error: "Gemini API key is not configured" }),
-        { status: 500 }
-      );
+      return send({ error: "GEMINI_API_KEY नहीं मिली। Netlify Settings जाँचें।" }, 500);
     }
 
     if (!topic || typeof topic !== "string") {
-      return new Response(
-        JSON.stringify({ error: "कहानी का विषय लिखें" }),
-        { status: 400 }
-      );
+      return send({ error: "कहानी का विषय लिखें।" }, 400);
     }
 
-    const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+    const prompt = `
+तुम जादुई कहानी संसार YouTube चैनल के लेखक हो।
+
+बच्चों और पूरे परिवार के लिए 5-8 मिनट की मौलिक हिंदी कार्टून कहानी लिखो।
+
+कहानी में:
+1. आकर्षक शुरुआत हो।
+2. प्यारे और याद रहने वाले किरदार हों।
+3. कम से कम 8 विस्तार से लिखे गए सीन हों।
+4. हर सीन में दृश्य, गतिविधि, संवाद और नैरेशन हो।
+5. महिला की प्यारी हिंदी आवाज के लिए सरल भाषा हो।
+6. अंत में अच्छी सीख हो।
+
+कहानी का विषय: ${topic}
+`;
+
+    const apiResponse = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
       {
         method: "POST",
         headers: {
@@ -35,41 +48,33 @@ export default async (request) => {
         },
         body: JSON.stringify({
           contents: [{
-            parts: [{
-              text: `तुम जादुई कहानी संसार YouTube चैनल के लेखक हो।
-बच्चों और पूरे परिवार के लिए 5-8 मिनट की मौलिक हिंदी कार्टून कहानी लिखो।
-महिला की प्यारी हिंदी आवाज के लिए सरल संवाद रखो।
-कहानी को सीन के अनुसार बाँटो। हर सीन में दृश्य, किरदारों की गतिविधि, संवाद और नैरेशन दो।
-अंत में अच्छी सीख भी दो।
-कहानी का विषय: ${topic}`
-            }]
+            parts: [{ text: prompt }]
           }]
         })
       }
     );
 
-    const data = await response.json();
+    const data = await apiResponse.json();
 
-    if (!response.ok) {
-      return new Response(
-        JSON.stringify({ error: data.error?.message || "Gemini request failed" }),
-        { status: response.status }
-      );
+    if (!apiResponse.ok) {
+      return send({
+        error: data.error?.message || "Gemini API में समस्या है।"
+      }, apiResponse.status);
     }
 
     const story = data.candidates?.[0]?.content?.parts
       ?.map(part => part.text || "")
       .join("");
 
-    return new Response(
-      JSON.stringify({ story }),
-      { headers: { "Content-Type": "application/json" } }
-    );
+    if (!story) {
+      return send({ error: "Gemini ने कहानी नहीं भेजी।" }, 500);
+    }
+
+    return send({ story });
 
   } catch (error) {
-    return new Response(
-      JSON.stringify({ error: "Request failed. Please try again." }),
-      { status: 500 }
-    );
+    return send({
+      error: error.message || "Server में समस्या हुई।"
+    }, 500);
   }
 };
